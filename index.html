@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KS Travel — Book Your Ride</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night:#141a2b;
+    --asphalt:#1c2338;
+    --panel:#212a44;
+    --sand:#f6f1e7;
+    --amber:#e8a33d;
+    --amber-soft:#f2c572;
+    --teal:#4fa98c;
+    --line:#39415c;
+    --text-soft:#aab0c6;
+    --danger:#e2694f;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(ellipse at 20% -10%, #29325240 0%, transparent 55%),
+      var(--night);
+    color:var(--sand);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    padding:0 0 60px;
+  }
+  .route-band{
+    position:relative;
+    padding:52px 24px 40px;
+    text-align:center;
+    overflow:hidden;
+  }
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    letter-spacing:.22em;
+    text-transform:uppercase;
+    color:var(--amber-soft);
+    margin-bottom:14px;
+  }
+  h1{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:clamp(32px,6vw,50px);
+    margin:0 0 10px;
+    letter-spacing:-.01em;
+  }
+  .sub{
+    color:var(--text-soft);
+    font-size:15px;
+    max-width:480px;
+    margin:0 auto;
+  }
+  .route-line{
+    max-width:520px;
+    margin:36px auto 0;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .pin{
+    width:10px;height:10px;border-radius:50%;
+    background:var(--amber);
+    flex-shrink:0;
+    box-shadow:0 0 0 4px #e8a33d22;
+  }
+  .pin.end{background:var(--teal);box-shadow:0 0 0 4px #4fa98c22;}
+  .dashes{
+    flex:1;
+    height:0;
+    border-top:2px dashed var(--line);
+    position:relative;
+  }
+  .car-icon{
+    position:absolute;
+    top:-11px;
+    left:38%;
+    font-size:18px;
+    animation:drive 3.5s ease-in-out infinite;
+  }
+  @keyframes drive{
+    0%,100%{left:12%;}
+    50%{left:82%;}
+  }
+
+  form{
+    max-width:640px;
+    margin:0 auto;
+    padding:0 20px;
+  }
+  .card{
+    background:var(--asphalt);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:28px 24px;
+    margin-bottom:18px;
+  }
+  .card h2{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:19px;
+    margin:0 0 4px;
+    color:var(--sand);
+  }
+  .card .hint{
+    font-size:12.5px;
+    color:var(--text-soft);
+    margin:0 0 18px;
+  }
+  label{
+    display:block;
+    font-size:12.5px;
+    font-weight:600;
+    letter-spacing:.02em;
+    color:var(--amber-soft);
+    margin-bottom:6px;
+    text-transform:uppercase;
+  }
+  .field{margin-bottom:16px;}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  input[type=text],input[type=tel],input[type=number],input[type=datetime-local],textarea,select{
+    width:100%;
+    background:var(--panel);
+    border:1px solid var(--line);
+    color:var(--sand);
+    border-radius:10px;
+    padding:11px 13px;
+    font-size:14.5px;
+    font-family:'Inter',sans-serif;
+    outline:none;
+    transition:border-color .15s;
+  }
+  input::placeholder, textarea::placeholder{color:#7d84a0;}
+  input:focus,textarea:focus,select:focus{border-color:var(--amber);}
+  textarea{resize:vertical;min-height:64px;}
+
+  .choice-group{display:flex;gap:10px;flex-wrap:wrap;}
+  .choice{
+    flex:1;
+    min-width:130px;
+    position:relative;
+  }
+  .choice input{position:absolute;opacity:0;width:0;height:0;}
+  .choice label.opt{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:4px;
+    text-transform:none;
+    letter-spacing:0;
+    font-weight:500;
+    color:var(--sand);
+    background:var(--panel);
+    border:1.5px solid var(--line);
+    border-radius:12px;
+    padding:14px 10px;
+    cursor:pointer;
+    font-size:13.5px;
+    text-align:center;
+    transition:.15s;
+  }
+  .choice label.opt .icon{font-size:22px;}
+  .choice input:checked + label.opt{
+    border-color:var(--amber);
+    background:#e8a33d14;
+    color:var(--amber-soft);
+  }
+
+  .stepper{
+    display:flex;align-items:center;gap:0;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:10px;
+    overflow:hidden;
+    width:130px;
+  }
+  .stepper button{
+    background:transparent;
+    border:none;
+    color:var(--amber-soft);
+    font-size:18px;
+    width:36px;height:38px;
+    cursor:pointer;
+  }
+  .stepper button:hover{background:#ffffff0a;}
+  .stepper input{
+    border:none;background:transparent;
+    text-align:center;width:40px;padding:0;
+    -moz-appearance:textfield;
+  }
+  .stepper input::-webkit-outer-spin-button,
+  .stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+
+  .pax-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+  .pax-row .lab{
+    text-transform:none;letter-spacing:0;font-weight:500;color:var(--sand);
+    font-size:14px;
+  }
+  .pax-row .lab small{display:block;color:var(--text-soft);font-size:11.5px;font-weight:400;text-transform:none;}
+
+  .odometer{
+    margin-top:4px;
+    background:var(--night);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:16px 18px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+  }
+  .odometer .label{
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.16em;
+    color:var(--text-soft);
+    font-weight:600;
+  }
+  .odometer .reading{
+    font-family:'JetBrains Mono',monospace;
+    font-size:20px;
+    font-weight:700;
+    color:var(--amber-soft);
+    letter-spacing:.02em;
+  }
+  .odometer .reading .dim{color:var(--text-soft);font-weight:500;font-size:13px;}
+
+  .submit-wrap{padding:6px 20px 0;max-width:640px;margin:0 auto;}
+  button.submit{
+    width:100%;
+    background:linear-gradient(135deg,var(--amber) 0%, #d6842a 100%);
+    color:#1b1406;
+    border:none;
+    padding:16px;
+    border-radius:12px;
+    font-family:'Fraunces',serif;
+    font-weight:700;
+    font-size:17px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    transition:transform .12s, box-shadow .12s;
+    box-shadow:0 6px 20px -6px #e8a33d55;
+  }
+  button.submit:hover{transform:translateY(-1px);box-shadow:0 10px 26px -6px #e8a33d70;}
+  button.submit:active{transform:translateY(0);}
+  .err{
+    color:var(--danger);
+    font-size:12px;
+    margin-top:6px;
+    display:none;
+  }
+  .err.show{display:block;}
+  .field.invalid input, .field.invalid textarea{border-color:var(--danger);}
+
+  @media(max-width:480px){
+    .row2{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<div class="route-band">
+  <div class="eyebrow">KS Travel · Pudukottai</div>
+  <h1>Plan your journey</h1>
+  <p class="sub">Fill in your trip details below — we'll send it straight to us on WhatsApp and confirm your booking.</p>
+  <div class="route-line">
+    <div class="pin"></div>
+    <div class="dashes"><span class="car-icon">🚗</span></div>
+    <div class="pin end"></div>
+  </div>
+</div>
+
+<form id="bookingForm" novalidate>
+
+  <div class="card">
+    <h2>Choose your car</h2>
+    <p class="hint">Select the vehicle size that fits your group.</p>
+    <div class="choice-group">
+      <div class="choice">
+        <input type="radio" name="car" id="car5" value="5-Seater" checked>
+        <label class="opt" for="car5"><span class="icon">🚘</span>5-Seater</label>
+      </div>
+      <div class="choice">
+        <input type="radio" name="car" id="car7" value="7-Seater">
+        <label class="opt" for="car7"><span class="icon">🚙</span>7-Seater</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Trip dates</h2>
+    <p class="hint">Only future dates and times can be selected.</p>
+    <div class="row2">
+      <div class="field">
+        <label for="pickupDT">Pick-up date &amp; time</label>
+        <input type="datetime-local" id="pickupDT" required>
+      </div>
+      <div class="field">
+        <label for="dropoffDT">Drop-off date &amp; time</label>
+        <input type="datetime-local" id="dropoffDT" required>
+      </div>
+    </div>
+    <div class="err" id="dateErr">Drop-off must be after pick-up, and both must be in the future.</div>
+
+    <div class="odometer">
+      <span class="label">Trip length</span>
+      <span class="reading" id="daysNights">— <span class="dim">select dates</span></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Locations</h2>
+    <div class="field">
+      <label for="pickupLoc">Pick-up location</label>
+      <input type="text" id="pickupLoc" placeholder="e.g. Pudukottai Bus Stand" required>
+    </div>
+    <div class="field">
+      <label for="dropoffLoc">Drop-off location</label>
+      <input type="text" id="dropoffLoc" placeholder="e.g. Trichy Airport" required>
+    </div>
+    <div class="field" style="margin-bottom:0;">
+      <label for="journeyLoc">Journey / destination details</label>
+      <textarea id="journeyLoc" placeholder="e.g. Pudukottai → Rameswaram → Madurai, sightseeing trip"></textarea>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Passengers &amp; luggage</h2>
+    <div class="pax-row">
+      <span class="lab">Adults</span>
+      <div class="stepper">
+        <button type="button" onclick="step('adults',-1)">−</button>
+        <input type="number" id="adults" value="1" min="0" readonly>
+        <button type="button" onclick="step('adults',1)">+</button>
+      </div>
+    </div>
+    <div class="pax-row">
+      <span class="lab">Children<small>Under 12</small></span>
+      <div class="stepper">
+        <button type="button" onclick="step('children',-1)">−</button>
+        <input type="number" id="children" value="0" min="0" readonly>
+        <button type="button" onclick="step('children',1)">+</button>
+      </div>
+    </div>
+    <div class="field" style="margin-bottom:0;">
+      <label for="luggage">Luggage</label>
+      <select id="luggage">
+        <option value="None">None</option>
+        <option value="1-2 bags" selected>1–2 bags</option>
+        <option value="3-4 bags">3–4 bags</option>
+        <option value="5+ bags">5+ bags</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Vehicle option</h2>
+    <div class="choice-group">
+      <div class="choice">
+        <input type="radio" name="driveOpt" id="withDriver" value="With Driver" checked>
+        <label class="opt" for="withDriver"><span class="icon">🧑‍✈️</span>With Driver</label>
+      </div>
+      <div class="choice">
+        <input type="radio" name="driveOpt" id="selfDrive" value="Self Driving">
+        <label class="opt" for="selfDrive"><span class="icon">🕹️</span>Self Driving</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Your details</h2>
+    <div class="field">
+      <label for="custName">Full name</label>
+      <input type="text" id="custName" placeholder="Your name" required>
+    </div>
+    <div class="field">
+      <label for="custPhone">Phone number</label>
+      <input type="tel" id="custPhone" placeholder="10-digit mobile number" required>
+    </div>
+    <div class="field" style="margin-bottom:0;">
+      <label for="custAddress">Address</label>
+      <textarea id="custAddress" placeholder="Your address" required></textarea>
+    </div>
+  </div>
+
+  <div class="submit-wrap">
+    <button type="submit" class="submit">Send booking on WhatsApp</button>
+  </div>
+</form>
+
+<script>
+  const pickupDT = document.getElementById('pickupDT');
+  const dropoffDT = document.getElementById('dropoffDT');
+  const daysNights = document.getElementById('daysNights');
+  const dateErr = document.getElementById('dateErr');
+
+  function pad(n){return n.toString().padStart(2,'0');}
+  function nowLocalString(offsetMinutes){
+    const d = new Date(Date.now() + offsetMinutes*60000);
+    return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+  const minNow = nowLocalString(0);
+  pickupDT.min = minNow;
+  dropoffDT.min = minNow;
+
+  function updateDropoffMin(){
+    if(pickupDT.value){
+      dropoffDT.min = pickupDT.value;
+    }
+  }
+
+  function computeDaysNights(){
+    dateErr.classList.remove('show');
+    if(!pickupDT.value || !dropoffDT.value){
+      daysNights.innerHTML = '— <span class="dim">select dates</span>';
+      return null;
+    }
+    const start = new Date(pickupDT.value);
+    const end = new Date(dropoffDT.value);
+    const now = new Date();
+
+    if(start < now || end < now){
+      daysNights.innerHTML = '— <span class="dim">dates must be in the future</span>';
+      dateErr.classList.add('show');
+      return null;
+    }
+    if(end <= start){
+      daysNights.innerHTML = '— <span class="dim">invalid range</span>';
+      dateErr.classList.add('show');
+      return null;
+    }
+    const msDiff = end - start;
+    const totalHours = msDiff / (1000*60*60);
+    const nights = Math.max(1, Math.ceil(totalHours / 24));
+    const days = nights + 1;
+    const text = `${days} Days & ${nights} Night${nights>1?'s':''}`;
+    daysNights.innerHTML = text;
+    return {days, nights, text};
+  }
+
+  pickupDT.addEventListener('change', ()=>{ updateDropoffMin(); computeDaysNights(); });
+  dropoffDT.addEventListener('change', computeDaysNights);
+
+  function step(id, delta){
+    const el = document.getElementById(id);
+    let val = parseInt(el.value || '0', 10) + delta;
+    if(val < 0) val = 0;
+    if(id === 'adults' && val < 1) val = 1;
+    el.value = val;
+  }
+
+  function formatDT(val){
+    if(!val) return '—';
+    const d = new Date(val);
+    const opts = { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' };
+    return d.toLocaleString('en-IN', opts);
+  }
+
+  document.getElementById('bookingForm').addEventListener('submit', function(e){
+    e.preventDefault();
+
+    // clear previous invalid states
+    document.querySelectorAll('.field.invalid').forEach(f=>f.classList.remove('invalid'));
+
+    const requiredFields = [
+      ['pickupDT', pickupDT],
+      ['dropoffDT', dropoffDT],
+      ['pickupLoc', document.getElementById('pickupLoc')],
+      ['dropoffLoc', document.getElementById('dropoffLoc')],
+      ['custName', document.getElementById('custName')],
+      ['custPhone', document.getElementById('custPhone')],
+      ['custAddress', document.getElementById('custAddress')],
+    ];
+    let firstInvalid = null;
+    requiredFields.forEach(([id, el])=>{
+      if(!el.value.trim()){
+        el.closest('.field').classList.add('invalid');
+        if(!firstInvalid) firstInvalid = el;
+      }
+    });
+
+    const dn = computeDaysNights();
+    if(!dn){
+      dateErr.classList.add('show');
+      if(!firstInvalid) firstInvalid = pickupDT;
+    }
+
+    if(firstInvalid){
+      firstInvalid.scrollIntoView({behavior:'smooth', block:'center'});
+      firstInvalid.focus();
+      return;
+    }
+
+    const car = document.querySelector('input[name="car"]:checked').value;
+    const driveOpt = document.querySelector('input[name="driveOpt"]:checked').value;
+    const adults = document.getElementById('adults').value;
+    const children = document.getElementById('children').value;
+    const luggage = document.getElementById('luggage').value;
+    const journeyLoc = document.getElementById('journeyLoc').value.trim();
+
+    const lines = [
+      '*New Car Booking — KS Travel*',
+      '',
+      `*Car:* ${car}`,
+      `*Vehicle option:* ${driveOpt}`,
+      '',
+      `*Pick-up:* ${formatDT(pickupDT.value)}`,
+      `*Drop-off:* ${formatDT(dropoffDT.value)}`,
+      `*Duration:* ${dn.text}`,
+      '',
+      `*Pick-up location:* ${document.getElementById('pickupLoc').value.trim()}`,
+      `*Drop-off location:* ${document.getElementById('dropoffLoc').value.trim()}`,
+      journeyLoc ? `*Journey details:* ${journeyLoc}` : null,
+      '',
+      `*Passengers:* ${adults} Adult${adults!=1?'s':''}, ${children} Child${children!=1?'ren':''}`,
+      `*Luggage:* ${luggage}`,
+      '',
+      `*Name:* ${document.getElementById('custName').value.trim()}`,
+      `*Phone:* ${document.getElementById('custPhone').value.trim()}`,
+      `*Address:* ${document.getElementById('custAddress').value.trim()}`,
+    ].filter(l => l !== null);
+
+    const message = lines.join('\n');
+    const phoneNumber = '917397072644';
+    const url = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
+    window.open(url, '_blank');
+  });
+</script>
+
+</body>
+</html>
